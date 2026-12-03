@@ -3,9 +3,8 @@ import { ambilSemuaBarang, simpanSemuaBarang } from "@/lib/repo-barang";
 import { TAG_BARANG } from "@/lib/data-barang-server";
 import { cariBarang, ubahBarang, hapusBarang } from "@/lib/barang";
 import { skemaBarang, galatPerKolom } from "@/lib/skema";
-import { gagal, bacaJson } from "@/lib/respons";
+import { gagal, bacaJson, wajibAdmin } from "@/lib/respons";
 import { ambilSesi } from "@/lib/sesi";
-import { gagal, bacaJson, wajibAdmin } from "@/lib/respons"; // tambahkan wajibAdmin di sini
 
 // GET /api/barang/12 -> 200 barang | 404
 export async function GET(request, { params }) {
@@ -20,9 +19,6 @@ export async function PUT(request, { params }) {
   const tolak = await wajibAdmin(ambilSesi); // 401 bila belum masuk
   if (tolak) return tolak;
 
-  // ... kode PUT yang sudah ada sebelumnya biarkan di bawahnya
-}
-export async function PUT(request, { params }) {
   const { id } = await params;
   const daftar = await ambilSemuaBarang();
   const lama = cariBarang(daftar, id);
@@ -51,9 +47,6 @@ export async function DELETE(request, { params }) {
   const tolak = await wajibAdmin(ambilSesi); // 401 bila belum masuk
   if (tolak) return tolak;
 
-  // ... kode DELETE yang sudah ada sebelumnya biarkan di bawahnya
-}
-export async function DELETE(request, { params }) {
   const { id } = await params;
   const daftar = await ambilSemuaBarang();
   const barang = cariBarang(daftar, id);

@@ -3,9 +3,8 @@ import { ambilSemuaBarang, simpanSemuaBarang } from "@/lib/repo-barang";
 import { TAG_BARANG } from "@/lib/data-barang-server";
 import { tambahBarang } from "@/lib/barang";
 import { skemaBarang, galatPerKolom } from "@/lib/skema";
-import { gagal, bacaJson } from "@/lib/respons";
+import { gagal, bacaJson, wajibAdmin } from "@/lib/respons";
 import { ambilSesi } from "@/lib/sesi";
-import { gagal, bacaJson, wajibAdmin } from "@/lib/respons"; // tambahkan wajibAdmin di sini
 
 // GET /api/barang?kata=sabun&kategori=Kebersihan -> 200 [barang, ...]
 export async function GET(request) {
@@ -13,11 +12,9 @@ export async function GET(request) {
   const kata = (searchParams.get("kata") ?? "").trim().toLowerCase();
   const kategori = searchParams.get("kategori") ?? "";
   const daftar = await ambilSemuaBarang();
-
   const hasil = daftar
     .filter((b) => !kata || b.nama.toLowerCase().includes(kata) || b.kode.toLowerCase().includes(kata))
     .filter((b) => !kategori || b.kategori === kategori);
-
   return Response.json(hasil);
 }
 
@@ -26,9 +23,6 @@ export async function POST(request) {
   const tolak = await wajibAdmin(ambilSesi); // 401 bila belum masuk
   if (tolak) return tolak;
 
-  // ... kode POST yang sudah ada sebelumnya biarkan di bawahnya
-}
-export async function POST(request) {
   const isian = await bacaJson(request);
   if (!isian) return gagal(400, "Body harus berupa JSON.");
 
@@ -44,8 +38,7 @@ export async function POST(request) {
 
   const baru = tambahBarang(daftar, hasil.data);
   await simpanSemuaBarang(baru);
-  revalidateTag(TAG_BARANG, { expire: 0 }); // Beranda dan Detail langsung memakai data baru
-
+  revalidateTag(TAG_BARANG, { expire: 0 });
   const barang = baru.at(-1);
   return Response.json(barang, { status: 201, headers: { Location: `/api/barang/${barang.id}` } });
 }
